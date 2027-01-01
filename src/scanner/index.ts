@@ -27,7 +27,7 @@ const MAX_SOURCE_CHARS = 100_000;
 const PATTERNS: PatternDefinition[] = [
   {
     category: "shipping_threshold",
-    regex: /(?:free\s+shipping\s+(?:on|for|over|above)|free\s+delivery\s+(?:on|for|over|above)|orders?\s+over)\s*(USD|US\$|\$|EUR|€|GBP|£|PHP|₱|AED)?\s*(\d+(?:\.\d{1,2})?)/gi,
+    regex: /(?:free\s+shipping\s+(?:on|for|over|above)|free\s+delivery\s+(?:on|for|over|above)|orders?\s+over)\s*(USD|US\$|\$|EUR|€|GBP|£|PHP|₱|AED)?\s*(\d+(?:\.\d{1,2})?)\s*(USD|EUR|GBP|PHP|AED)?/gi,
     valueGroup: 2,
     currencyGroup: 1,
   },
@@ -39,7 +39,7 @@ const PATTERNS: PatternDefinition[] = [
   },
   {
     category: "return_window",
-    regex: /(?:returns?(?:\s+(?:are\s+)?(?:accepted|allowed|possible))?|items?\s+(?:can\s+be\s+)?returned|send\s+back)\s+(?:within|up\s+to)\s*(\d+)\s*(calendar\s+days?|business\s+days?|working\s+days?|days?|weeks?)/gi,
+    regex: /(?:returns?(?:\s+(?:are\s+)?(?:accepted|allowed|possible))?|return\s+items?|items?\s+(?:can\s+be\s+)?returned|send\s+back)\s+(?:within|up\s+to)\s*(\d+)\s*(calendar\s+days?|business\s+days?|working\s+days?|days?|weeks?)/gi,
     valueGroup: 1,
     unitGroup: 2,
   },
@@ -84,7 +84,7 @@ function extractValues(source: ContentSource): ExtractedValue[] {
       if (!Number.isFinite(rawValue) || rawValue <= 0 || rawValue > 100_000) continue;
 
       const unit = pattern.category === "shipping_threshold"
-        ? normalizeCurrency(pattern.currencyGroup ? match[pattern.currencyGroup] : undefined)
+        ? normalizeCurrency((pattern.currencyGroup ? match[pattern.currencyGroup] : undefined) || match[3])
         : normalizeUnit(pattern.unitGroup ? match[pattern.unitGroup] ?? "" : "");
 
       const start = Math.max(0, (match.index ?? 0) - 55);
